@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: truthshield_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./ai_engine:/app/ai_engine
+      - ./training:/app/training
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    networks:
+      - truthshield-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: truthshield_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - truthshield-net
+
+  # Frontend service will be added later after initialization
+  # frontend:
+  #   build: ./frontend
+  #   ports:
+  #     - "3000:3000"
+  #   networks:
+  #     - truthshield-net
+
+networks:
+  truthshield-net:
+    driver: bridge
